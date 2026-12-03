@@ -5,8 +5,7 @@
 // picture per place the help needs into src/renderer/help/ (1200 pixels wide, PNG): the first
 // day's pages (with the Route Sheets page's two pictures, of the made-up route sheet day demo mode
 // loads), then the Scorecards page (Performance, Imports, Reports) and the Dashboard with the
-// made-up weekly data. Run
-// `python3 scripts/shrink-help-shots.py` afterwards to keep each picture under 300 kB.
+// made-up weekly data. Keep each picture under 300 kB (they come out at about 120 to 230 kB).
 //
 // In this container: ELECTRON_DISABLE_SANDBOX=1 xvfb-run -a npm run help-shots -w @loadout/desktop
 // Options: --no-build   use what is already in dist/
@@ -133,9 +132,11 @@ try {
   await page.waitForSelector('[data-page="load-out"] [data-testid="data-grid"]');
   await shot('load-out-routes');
 
-  await page.evaluate(() => window.localStorage.setItem('loadout.load-out-tab', 'roster'));
-  await goTo('load-out');
+  // Back to the Roster tab. (The page is already open, so its tab is chosen by clicking it.)
+  await page.click('[data-page="load-out"] [data-tab-button="roster"]');
+  await page.waitForSelector('[data-page="load-out"] [data-action="assign-vans"]');
   await page.waitForSelector('[data-page="load-out"] [data-testid="data-grid"]');
+  await page.waitForTimeout(400);
   await shot('load-out-roster');
 
   // Assign Vans, answering any question it asks first, then the window it shows at the end.
@@ -155,7 +156,7 @@ try {
   await page.keyboard.press('Escape');
   await page.waitForTimeout(300);
 
-  await page.click('[data-tab-button="print"]');
+  await page.click('[data-page="load-out"] [data-tab-button="print"]');
   await page.waitForSelector('[data-testid="print-page"]', { timeout: 10_000 });
   await page.waitForTimeout(800);
   await shot('print');
