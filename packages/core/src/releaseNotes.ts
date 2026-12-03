@@ -13,8 +13,8 @@ export const RELEASE_NOTES: readonly ReleaseNote[] = [
   {
     version: '2.16.2',
     items: [
-      'On page 2 of the snapshot, a Needs Improvement row in the week grid is now violet instead of red when that metric was Platinum every week. This happens when a few small slips, like one or two photo rejects here and there, cost points without ever dropping the tier. Red rows now always mean the metric fell below Platinum at least once.',
-      'The legend under the grid explains the violet row ("Lost points, still Platinum"). It only shows when there is one.',
+      'On page 2 of the snapshot, a Needs Improvement row in the week grid is now a faint red instead of bright red when that metric was Platinum every week. This happens when a few small slips, like one or two photo rejects here and there, cost points without ever dropping the tier. Bright red rows now always mean the metric fell below Platinum at least once.',
+      'The legend under the grid explains the faint red row ("Lost points, still Platinum"). It only shows when there is one.',
     ],
   },
   {
