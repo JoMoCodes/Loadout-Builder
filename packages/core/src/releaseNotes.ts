@@ -11,6 +11,12 @@ export interface ReleaseNote {
 
 export const RELEASE_NOTES: readonly ReleaseNote[] = [
   {
+    version: '2.16.1',
+    items: [
+      'On page 2 of the snapshot, the week grid now puts the Needs Improvement metrics on a red row, the same ones listed in the red Needs Improvement box above it. Before, a row only went red when that metric was below Platinum in the newest week, so a driver who was Platinum that week got no red rows at all.',
+    ],
+  },
+  {
     version: '2.16.0',
     items: [
       'The Dashboard is now yours to arrange. Click Customize, next to the page title, to change it. Click Done when you are finished. Your changes are saved as you make them.',

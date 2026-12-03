@@ -123,6 +123,25 @@ describe('the snapshot pages', () => {
     expect(page).toContain('76.4');
   });
 
+  it('puts the Needs Improvement metrics on red in the week grid, even when the last week was Platinum', () => {
+    const sample = sampleSnapshotModel();
+    // Every metric Platinum in the latest week, but Photos still lost the most over the weeks.
+    const model = {
+      ...sample,
+      metrics: sample.metrics.map((m) => ({ ...m, latestTier: 'Platinum' as const })),
+      focus: sample.focus.filter((item) => item.metric === 'POD'),
+    };
+    const html = buildSnapshotHtml(model, PLAIN, [2]);
+    const red = (name: string) =>
+      new RegExp(
+        `background:#d6342a;color:#fff;font-weight:700"><span class="small" style="flex:1">${name}<`,
+      );
+    expect(html).toMatch(red('Photos'));
+    for (const m of model.metrics.filter((m) => m.key !== 'POD')) {
+      expect(html).not.toMatch(red(m.name));
+    }
+  });
+
   it('shows the photo as a band under the title plus a stretched part, darkened', () => {
     const photo = { dataUrl: 'data:image/jpeg;base64,AAAA', width: 720, height: 1141 };
     const html = buildSnapshotHtml(sampleSnapshotModel(), { ...PLAIN, photo }, [1]);
