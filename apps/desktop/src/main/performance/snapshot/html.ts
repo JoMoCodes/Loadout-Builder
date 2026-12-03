@@ -648,8 +648,11 @@ function dotGrid(model: SnapshotModel, tiers: Tiers): string {
       )
       .join('') +
     '</span></div>';
+  // The rows on red are the metrics in the "Needs Improvement" box above the grid (the ones that
+  // lost the most points over these weeks), so the legend's red means the same as that box.
+  const focus = new Set(model.focus.map((item) => item.metric));
   const rowFor = (m: SnapshotMetric) => {
-    const loss = m.latestTier !== null && m.latestTier !== 'Platinum';
+    const loss = focus.has(m.key);
     const dots = m.tiers
       .map((t) =>
         cell(
