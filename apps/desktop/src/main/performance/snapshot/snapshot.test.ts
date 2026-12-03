@@ -142,6 +142,27 @@ describe('the snapshot pages', () => {
     }
   });
 
+  it('puts a Needs Improvement row that was Platinum every week on violet, not red', () => {
+    const sample = sampleSnapshotModel();
+    // Photos lost points every week but stayed Platinum; Feedback dropped below Platinum.
+    const model = {
+      ...sample,
+      metrics: sample.metrics.map((m) =>
+        m.key === 'POD' ? { ...m, tiers: m.tiers.map(() => 'Platinum' as const) } : m,
+      ),
+    };
+    const html = buildSnapshotHtml(model, PLAIN, [2]);
+    const row = (colour: string, name: string) =>
+      new RegExp(
+        `background:${colour};color:#fff;font-weight:700"><span class="small" style="flex:1">${name}<`,
+      );
+    expect(html).toMatch(row('#6c46c9', 'Photos'));
+    expect(html).toMatch(row('#d6342a', 'Feedback'));
+    expect(html).toContain('Lost points, still Platinum');
+    // With no such row, the legend leaves that line out.
+    expect(buildSnapshotHtml(sample, PLAIN, [2])).not.toContain('Lost points, still Platinum');
+  });
+
   it('shows the photo as a band under the title plus a stretched part, darkened', () => {
     const photo = { dataUrl: 'data:image/jpeg;base64,AAAA', width: 720, height: 1141 };
     const html = buildSnapshotHtml(sampleSnapshotModel(), { ...PLAIN, photo }, [1]);

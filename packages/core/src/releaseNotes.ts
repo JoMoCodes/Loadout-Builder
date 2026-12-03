@@ -11,6 +11,13 @@ export interface ReleaseNote {
 
 export const RELEASE_NOTES: readonly ReleaseNote[] = [
   {
+    version: '2.16.2',
+    items: [
+      'On page 2 of the snapshot, a Needs Improvement row in the week grid is now violet instead of red when that metric was Platinum every week. This happens when a few small slips, like one or two photo rejects here and there, cost points without ever dropping the tier. Red rows now always mean the metric fell below Platinum at least once.',
+      'The legend under the grid explains the violet row ("Lost points, still Platinum"). It only shows when there is one.',
+    ],
+  },
+  {
     version: '2.16.1',
     items: [
       'On page 2 of the snapshot, the week grid now puts the Needs Improvement metrics on a red row, the same ones listed in the red Needs Improvement box above it. Before, a row only went red when that metric was below Platinum in the newest week, so a driver who was Platinum that week got no red rows at all.',
