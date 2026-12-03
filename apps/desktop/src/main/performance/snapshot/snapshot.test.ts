@@ -142,7 +142,7 @@ describe('the snapshot pages', () => {
     }
   });
 
-  it('puts a Needs Improvement row that was Platinum every week on a faint red', () => {
+  it('puts a Needs Improvement row that was Platinum every week on violet, not red', () => {
     const sample = sampleSnapshotModel();
     // Photos lost points every week but stayed Platinum; Feedback dropped below Platinum.
     const model = {
@@ -152,10 +152,12 @@ describe('the snapshot pages', () => {
       ),
     };
     const html = buildSnapshotHtml(model, PLAIN, [2]);
-    const row = (style: string, name: string) =>
-      new RegExp(`${style}"><span class="small" style="flex:1">${name}<`.replace(/[().]/g, '\\$&'));
-    expect(html).toMatch(row('background:rgba(214,52,42,.32);font-weight:600', 'Photos'));
-    expect(html).toMatch(row('background:#d6342a;color:#fff;font-weight:700', 'Feedback'));
+    const row = (colour: string, name: string) =>
+      new RegExp(
+        `background:${colour};color:#fff;font-weight:700"><span class="small" style="flex:1">${name}<`,
+      );
+    expect(html).toMatch(row('#6c46c9', 'Photos'));
+    expect(html).toMatch(row('#d6342a', 'Feedback'));
     expect(html).toContain('Lost points, still Platinum');
     // With no such row, the legend leaves that line out.
     expect(buildSnapshotHtml(sample, PLAIN, [2])).not.toContain('Lost points, still Platinum');
