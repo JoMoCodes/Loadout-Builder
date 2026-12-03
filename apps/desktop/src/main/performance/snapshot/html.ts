@@ -76,6 +76,8 @@ const THEME = {
   arc: { Platinum: '#38c6ea', Gold: '#f2bd1b', Silver: '#93a4b8', Bronze: '#c4551a' },
   /** "Needs Improvement" red (the dot grid rows, the box border) and the receipt's lost rows. */
   red: '#d6342a',
+  /** A Needs Improvement row that was Platinum every week (small losses, like a few photo rejects). */
+  violet: '#6c46c9',
   lostRed: '#b3261e',
 };
 
@@ -650,9 +652,17 @@ function dotGrid(model: SnapshotModel, tiers: Tiers): string {
     '</span></div>';
   // The rows on red are the metrics in the "Needs Improvement" box above the grid (the ones that
   // lost the most points over these weeks), so the legend's red means the same as that box.
+  // A row that lost those points while staying Platinum every week (a few photo rejects spread
+  // over the weeks, say) is violet instead, so it does not read like a tier drop.
   const focus = new Set(model.focus.map((item) => item.metric));
+  const allPlatinum = (m: SnapshotMetric) => {
+    const known = m.tiers.filter((t) => t !== null);
+    return known.length > 0 && known.every((t) => t === 'Platinum');
+  };
+  const anyViolet = model.metrics.some((m) => focus.has(m.key) && allPlatinum(m));
   const rowFor = (m: SnapshotMetric) => {
     const loss = focus.has(m.key);
+    const rowColour = loss ? (allPlatinum(m) ? THEME.violet : THEME.red) : null;
     const dots = m.tiers
       .map((t) =>
         cell(
@@ -662,12 +672,15 @@ function dotGrid(model: SnapshotModel, tiers: Tiers): string {
         ),
       )
       .join('');
-    return `<div class="row" style="${loss ? `background:${THEME.red};color:#fff;font-weight:700` : ''}"><span class="small" style="flex:1">${esc(m.name)}</span><span class="cells">${dots}</span></div>`;
+    return `<div class="row" style="${rowColour ? `background:${rowColour};color:#fff;font-weight:700` : ''}"><span class="small" style="flex:1">${esc(m.name)}</span><span class="cells">${dots}</span></div>`;
   };
   const legend =
     `<div class="legend"><span>${dot('Platinum', tiers, ';opacity:.4')} Platinum</span><span>${dot('Gold', tiers)} Gold</span>` +
     `<span>${dot('Silver', tiers)} Silver</span><span>${dot('Bronze', tiers)} Bronze</span>` +
     `<span><span style="width:14px;height:10px;border-radius:3px;background:${THEME.red};display:inline-block"></span> Needs Improvement</span>` +
+    (anyViolet
+      ? `<span><span style="width:14px;height:10px;border-radius:3px;background:${THEME.violet};display:inline-block"></span> Lost points, still Platinum</span>`
+      : '') +
     (model.weeks.some((w) => w.score === null)
       ? `<span><span class="dot" style="border:1.5px dashed ${THEME.muted}"></span> No scorecard that week</span>`
       : '') +
